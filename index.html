@@ -285,6 +285,34 @@
     }
     .footer:empty { display: none; }
 
+    /* little message that pops up (e.g. "email copied") */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 20;
+      max-width: calc(100vw - 32px);
+      padding: 11px 18px;
+      border-radius: 16px;
+      background-color: var(--tile-hover-bg);
+      border: 1px solid var(--tile-border);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 14px) scale(0.97);
+      transition: opacity 0.28s ease, transform 0.28s ease,
+        background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
     @keyframes rise {
       from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
@@ -334,6 +362,8 @@
     <div class="groups" id="groups"></div>
     <p class="footer" id="footer"></p>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Your links live in config.js — edit that file, not this one. -->
   <script src="icons.js"></script>
@@ -498,6 +528,40 @@
         return box;
       }
 
+      /* ---------- toast + copy (for email buttons) ---------- */
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 4200);
+      }
+
+      function copyText(text) {
+        function fallback() {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            return ok;
+          } catch (e) { return false; }
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).then(
+            function () { return true; },
+            function () { return fallback(); }
+          );
+        }
+        return Promise.resolve(fallback());
+      }
+
       /* ---------- groups & links ---------- */
       var groupsEl = document.getElementById("groups");
       var groups = (Array.isArray(S.groups) && S.groups.length)
@@ -516,6 +580,24 @@
         if (/^https?:/i.test(item.url)) {
           a.target = "_blank";
           a.rel = "noopener noreferrer";
+        }
+
+        // mailto links: plain `mailto:` does nothing on PCs without a mail app,
+        // so copy the address + show a note and still try to open the mail app.
+        if (/^mailto:/i.test(item.url)) {
+          a.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            var addr = item.url.slice(7).split("?")[0];
+            var mailto = item.url;
+            copyText(addr).then(function (ok) {
+              showToast(ok
+                ? "Email copied: " + addr + " — opening your mail app…"
+                : "Opening your mail app… email: " + addr);
+            });
+            setTimeout(function () {
+              try { window.location.href = mailto; } catch (e) {}
+            }, 60);
+          });
         }
 
         var label = document.createElement("span");
