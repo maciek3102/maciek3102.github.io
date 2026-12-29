@@ -582,21 +582,17 @@
           a.rel = "noopener noreferrer";
         }
 
-        // mailto links: plain `mailto:` does nothing on PCs without a mail app,
-        // so copy the address + show a note and still try to open the mail app.
+        // mailto links: a plain `mailto:` does nothing on PCs without a mail
+        // app, so ALSO copy the address and show a confirmation. The browser
+        // still handles the link itself, so a configured mail app opens as normal.
         if (/^mailto:/i.test(item.url)) {
-          a.addEventListener("click", function (ev) {
-            ev.preventDefault();
+          a.addEventListener("click", function () {
             var addr = item.url.slice(7).split("?")[0];
-            var mailto = item.url;
             copyText(addr).then(function (ok) {
               showToast(ok
                 ? "Email copied: " + addr + " — opening your mail app…"
                 : "Opening your mail app… email: " + addr);
             });
-            setTimeout(function () {
-              try { window.location.href = mailto; } catch (e) {}
-            }, 60);
           });
         }
 
