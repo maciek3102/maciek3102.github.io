@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Links</title>
+  <meta name="description" content="All my links in one place.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eef0f8">
+  <style>
+    :root {
+      --bg: #eef0f8;
+      --blob-a: rgba(123, 125, 255, 0.35);
+      --blob-b: rgba(255, 138, 200, 0.30);
+      --card: rgba(255, 255, 255, 0.68);
+      --card-border: rgba(255, 255, 255, 0.9);
+      --text: #14161f;
+      --muted: #5d6377;
+      --tile-bg: rgba(255, 255, 255, 0.72);
+      --tile-border: rgba(20, 22, 31, 0.08);
+      --tile-hover-bg: #ffffff;
+      --tile-hover-border: rgba(91, 91, 214, 0.45);
+      --icon-bg: rgba(91, 91, 214, 0.12);
+      --divider: rgba(20, 22, 31, 0.10);
+      --accent: #5b5bd6;
+      --shadow: 0 20px 60px rgba(40, 44, 90, 0.14);
+      --tile-shadow: 0 8px 20px rgba(40, 44, 90, 0.10);
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg: #0c0e16;
+      --blob-a: rgba(98, 100, 240, 0.30);
+      --blob-b: rgba(230, 80, 160, 0.20);
+      --card: rgba(20, 23, 35, 0.72);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #eef0f8;
+      --muted: #9aa1b8;
+      --tile-bg: rgba(255, 255, 255, 0.045);
+      --tile-border: rgba(255, 255, 255, 0.085);
+      --tile-hover-bg: rgba(255, 255, 255, 0.10);
+      --tile-hover-border: rgba(139, 139, 245, 0.55);
+      --icon-bg: rgba(154, 154, 247, 0.14);
+      --divider: rgba(255, 255, 255, 0.09);
+      --accent: #9a9af7;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      --tile-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    /* Smooth dark <-> light transition for every themed property */
+    *, *::before, *::after {
+      transition-property: background-color, border-color, color, box-shadow, fill, stroke;
+      transition-duration: 0.45s;
+      transition-timing-function: ease;
+    }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 34px 18px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* soft background glow */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 60vmax;
+      height: 60vmax;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+    }
+    body::before { background-color: var(--blob-a); top: -22vmax; left: -18vmax; }
+    body::after  { background-color: var(--blob-b); bottom: -24vmax; right: -18vmax; }
+
+    /* ---------- theme toggle ---------- */
+    .theme-toggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 10;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--tile-border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.45s ease, border-color 0.45s ease,
+        color 0.45s ease, box-shadow 0.45s ease, transform 0.18s ease;
+    }
+    .theme-toggle:hover { transform: scale(1.07); border-color: var(--tile-hover-border); }
+    .theme-toggle:active { transform: scale(0.96); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .theme-toggle .t-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+    .theme-toggle svg { width: 20px; height: 20px; display: block; }
+
+    /* show the icon of the theme you would switch TO */
+    .theme-toggle .to-dark  { opacity: 1; transform: rotate(0deg) scale(1); }
+    .theme-toggle .to-light { opacity: 0; transform: rotate(-120deg) scale(0.4); }
+    [data-theme="dark"] .theme-toggle .to-dark  { opacity: 0; transform: rotate(120deg) scale(0.4); }
+    [data-theme="dark"] .theme-toggle .to-light { opacity: 1; transform: rotate(0deg) scale(1); }
+
+    /* ---------- card ---------- */
+    .card {
+      width: 100%;
+      max-width: 580px;
+      padding: 38px 30px 30px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(18px) saturate(1.3);
+      backdrop-filter: blur(18px) saturate(1.3);
+      animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .head { text-align: center; }
+
+    .avatar {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #fff;
+      background: linear-gradient(135deg, #6a6ae8, #e86aa6);
+      box-shadow: 0 10px 28px rgba(106, 106, 232, 0.35);
+      user-select: none;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    h1 {
+      margin: 16px 0 0;
+      font-size: 1.55rem;
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .tagline {
+      margin: 7px 0 0;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .tagline:empty { display: none; }
+
+    /* ---------- groups ---------- */
+    .groups { margin-top: 30px; display: grid; gap: 24px; }
+
+    .group-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 4px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .group-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--divider);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      padding: 10px 12px 10px 10px;
+      border-radius: 15px;
+      background-color: var(--tile-bg);
+      border: 1px solid var(--tile-border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: transform 0.16s ease, background-color 0.45s ease,
+        border-color 0.45s ease, box-shadow 0.25s ease, color 0.45s ease;
+      animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(0.12s + var(--i, 0) * 0.035s);
+    }
+    .link:hover {
+      transform: translateY(-2px);
+      background-color: var(--tile-hover-bg);
+      border-color: var(--tile-hover-border);
+      box-shadow: var(--tile-shadow);
+    }
+    .link:active { transform: translateY(0); }
+    .link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .icon {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background-color: var(--icon-bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      transition: background-color 0.45s ease, color 0.45s ease,
+        transform 0.18s ease;
+    }
+    .link:hover .icon {
+      background-color: var(--accent);
+      color: #fff;
+      transform: scale(1.06);
+    }
+    .icon svg { width: 18px; height: 18px; display: block; }
+
+    .label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .footer {
+      margin: 26px 0 0;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .footer:empty { display: none; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .card { padding: 32px 18px 24px; border-radius: 24px; }
+      h1 { font-size: 1.35rem; }
+      .groups { margin-top: 26px; gap: 22px; }
+    }
+
+    @media (max-width: 340px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
+    <span class="t-icon to-dark" aria-hidden="true">
+      <!-- moon (shown in light mode -> click for dark) -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>
+      </svg>
+    </span>
+    <span class="t-icon to-light" aria-hidden="true">
+      <!-- sun (shown in dark mode -> click for light) -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>
+      </svg>
+    </span>
+  </button>
+
+  <main class="card">
+    <header class="head">
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <h1 id="name"></h1>
+      <p class="tagline" id="tagline"></p>
+    </header>
+    <div class="groups" id="groups"></div>
+    <p class="footer" id="footer"></p>
+  </main>
+
+  <!-- Your links live in config.js — edit that file, not this one. -->
+  <script src="icons.js"></script>
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var S = (window.SITE && typeof window.SITE === "object") ? window.SITE : {};
+      var root = document.documentElement;
+
+      /* ---------- theme ---------- */
+      var KEY = "linkpage-theme";
+      var toggle = document.getElementById("themeToggle");
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function readSaved() {
+        try { var v = localStorage.getItem(KEY); return (v === "light" || v === "dark") ? v : null; }
+        catch (e) { return null; }
+      }
+      function writeSaved(t) {
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+      }
+
+      // Saved choice (from the toggle) > config theme > system preference
+      function resolvedTheme() {
+        var saved = readSaved();
+        if (saved) return saved;
+        if (S.theme === "light" || S.theme === "dark") return S.theme;
+        return mq.matches ? "dark" : "light";
+      }
+
+      function applyTheme() {
+        var t = resolvedTheme();
+        root.setAttribute("data-theme", t);
+        var next = t === "dark" ? "light" : "dark";
+        toggle.setAttribute("aria-label", "Switch to " + next + " mode");
+        toggle.setAttribute("title", "Switch to " + next + " mode");
+        if (themeMeta) themeMeta.setAttribute("content", t === "dark" ? "#0c0e16" : "#eef0f8");
+      }
+
+      applyTheme();
+
+      toggle.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        writeSaved(next);
+        applyTheme();
+      });
+
+      function onSystemChange() {
+        if (!readSaved() && (!S.theme || S.theme === "auto")) applyTheme();
+      }
+      if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+      else if (mq.addListener) mq.addListener(onSystemChange);
+
+      /* ---------- basic info ---------- */
+      var name = String(S.name || "My Links").trim();
+      document.title = String(S.title || name);
+      document.getElementById("name").textContent = name;
+
+      var tagline = String(S.tagline || "").trim();
+      document.getElementById("tagline").textContent = tagline;
+      var metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && tagline) metaDesc.setAttribute("content", tagline);
+
+      document.getElementById("footer").textContent = String(S.footer || "").trim();
+
+      /* ---------- avatar ---------- */
+      var avatarEl = document.getElementById("avatar");
+      function initials(n) {
+        var words = n.split(/\s+/).filter(Boolean);
+        if (!words.length) return "?";
+        if (words.length === 1) return words[0].slice(0, 1).toUpperCase();
+        return (words[0][0] + words[1][0]).toUpperCase();
+      }
+      if (S.avatar) {
+        var img = document.createElement("img");
+        img.alt = "";
+        img.src = S.avatar;
+        img.onerror = function () { avatarEl.textContent = initials(name); };
+        avatarEl.appendChild(img);
+      } else {
+        avatarEl.textContent = initials(name);
+      }
+
+      /* ---------- icons ---------- */
+      // Brand icon shapes are inlined in icons.js (window.BRAND_ICONS):
+      // no network requests, works offline, inherits the text color.
+      var BRANDS = window.BRAND_ICONS || {};
+
+      // Extra inline icons that aren't brand logos.
+      var INLINE = {
+        mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 7.5 9 6 9-6"/></svg>',
+        globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3.2 3.4 3.2 14.6 0 18M12 3c-3.2 3.4-3.2 14.6 0 18"/></svg>',
+        link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+        linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>'
+      };
+
+      // Guess the icon from the url when none was given.
+      var HOSTS = [
+        ["github.com", "github"], ["gitlab.com", "gitlab"],
+        ["x.com", "x"], ["twitter.com", "twitter"],
+        ["instagram.com", "instagram"], ["youtube.com", "youtube"], ["youtu.be", "youtube"],
+        ["linkedin.com", "linkedin"], ["discord.", "discord"], ["twitch.tv", "twitch"],
+        ["tiktok.com", "tiktok"], ["bsky.app", "bluesky"], ["mastodon", "mastodon"],
+        ["steampowered.com", "steam"], ["steamcommunity.com", "steam"], ["spotify.com", "spotify"],
+        ["reddit.com", "reddit"], ["t.me", "telegram"], ["telegram.", "telegram"],
+        ["wa.me", "whatsapp"], ["whatsapp.", "whatsapp"], ["snapchat.com", "snapchat"],
+        ["pinterest.", "pinterest"], ["facebook.com", "facebook"], ["threads.", "threads"],
+        ["soundcloud.com", "soundcloud"], ["patreon.com", "patreon"], ["ko-fi.com", "kofi"],
+        ["medium.com", "medium"], ["deviantart.com", "deviantart"],
+        ["stackoverflow.com", "stackoverflow"], ["behance.net", "behance"],
+        ["dribbble.com", "dribbble"], ["vimeo.com", "vimeo"], ["tumblr.com", "tumblr"],
+        ["roblox.com", "roblox"], ["music.apple.com", "applemusic"],
+        ["letterboxd.com", "letterboxd"], ["goodreads.com", "goodreads"], ["strava.com", "strava"],
+        ["modrinth.com", "modrinth"], ["curseforge.com", "curseforge"],
+        ["notion.", "notion"], ["figma.com", "figma"], ["codepen.io", "codepen"]
+      ];
+
+      function guessIcon(url) {
+        var u = String(url || "").toLowerCase();
+        if (u.indexOf("mailto:") === 0) return "mail";
+        for (var i = 0; i < HOSTS.length; i++) {
+          if (u.indexOf(HOSTS[i][0]) !== -1) return HOSTS[i][1];
+        }
+        return "link";
+      }
+
+      function makeIcon(item) {
+        var box = document.createElement("span");
+        box.className = "icon";
+        box.setAttribute("aria-hidden", "true");
+
+        var raw = String(item.icon || "").trim();
+        var key = raw.toLowerCase();
+
+        // custom image file or URL (e.g. icon: "avatar.jpg")
+        if (/^(https?:|\/|\.)/i.test(raw)) {
+          box.style.setProperty("--unused", "1");
+          var im = document.createElement("img");
+          im.alt = "";
+          im.src = raw;
+          im.style.cssText = "width:20px;height:20px;object-fit:contain;display:block";
+          box.appendChild(im);
+          return box;
+        }
+        if (!key) key = guessIcon(item.url);
+
+        if (key === "twitter") key = "x";
+        if (INLINE[key]) { box.innerHTML = INLINE[key]; return box; }
+        if (BRANDS[key]) {
+          box.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="' + BRANDS[key] + '"/></svg>';
+          return box;
+        }
+        // emoji (one or two characters) as a custom icon
+        if (raw && Array.from(raw).length <= 2) {
+          box.style.background = "transparent";
+          box.textContent = raw;
+          return box;
+        }
+        // fallback: first letter of the label
+        box.textContent = String(item.label || "?").trim().charAt(0).toUpperCase();
+        return box;
+      }
+
+      /* ---------- groups & links ---------- */
+      var groupsEl = document.getElementById("groups");
+      var groups = (Array.isArray(S.groups) && S.groups.length)
+        ? S.groups
+        : [{ title: "", links: Array.isArray(S.links) ? S.links : [] }];
+
+      var counter = 0;
+
+      function buildLink(item) {
+        if (!item || !item.url) return null;
+
+        var a = document.createElement("a");
+        a.className = "link";
+        a.href = item.url;
+        a.style.setProperty("--i", counter++);
+        if (/^https?:/i.test(item.url)) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+
+        var label = document.createElement("span");
+        label.className = "label";
+        label.textContent = String(item.label || item.url).trim();
+
+        a.appendChild(makeIcon(item));
+        a.appendChild(label);
+        return a;
+      }
+
+      groups.forEach(function (g) {
+        if (!g) return;
+        var links = Array.isArray(g.links) ? g.links : [];
+        var grid = document.createElement("div");
+        grid.className = "grid";
+        links.forEach(function (item) {
+          var a = buildLink(item);
+          if (a) grid.appendChild(a);
+        });
+        if (!grid.children.length) return;
+
+        var section = document.createElement("section");
+        section.className = "group";
+
+        var title = String(g.title || "").trim();
+        if (title) {
+          var h = document.createElement("h2");
+          h.className = "group-title";
+          h.textContent = title;
+          section.appendChild(h);
+        }
+        section.appendChild(grid);
+        groupsEl.appendChild(section);
+      });
+
+      if (!groupsEl.children.length) {
+        var empty = document.createElement("p");
+        empty.style.cssText = "text-align:center;color:var(--muted);font-size:.9rem;margin:8px 0";
+        empty.textContent = "No links yet — add some in config.js";
+        groupsEl.appendChild(empty);
+      }
+    })();
+  </script>
+</body>
+</html>
